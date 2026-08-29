@@ -1,9 +1,13 @@
+import os
 from fastapi import FastAPI, Response
 from fastapi.responses import JSONResponse
 from typing import Optional
 from pydantic import BaseModel
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 from contextlib import asynccontextmanager
+from dotenv import load_dotenv
+
+load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -19,10 +23,9 @@ class Task(SQLModel, table=True):
     title: str
     done: bool = False
 
-sqlite_file_name = "tasks.db"
-sqlite_url = f"sqlite:///{sqlite_file_name}"
+DATABASE_URL = os.environ["DATABASE_URL"]
 
-engine = create_engine(sqlite_url, echo=True)
+engine = create_engine(DATABASE_URL, echo=True)
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)
