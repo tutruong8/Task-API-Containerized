@@ -1,35 +1,35 @@
 # Task API
 
-A REST API for Flyrank AI Internship, with the purpose of managing a task to-do list, built with [FastAPI](https://fastapi.tiangolo.com/). It is a followup to https://github.com/tutruong8/Task-API where now each task is in a local database using SQlite.
+A REST API for Flyrank AI Internship, with the purpose of managing a task to-do list, built with [FastAPI](https://fastapi.tiangolo.com/). It is a followup to https://github.com/tutruong8/Task-API-with-Database where now each task is in a Postgres database in Docker, which can be started up with a single command.
 
 ## Database
-Moving from SQLite to [PostgreSQL](https://www.postgresql.org/) running in [Docker](https://www.docker.com/), so the database runs as its own server instead of a single file.
-
-Start Postgres in a container, with a named volume so the data survives a restart:
-```bash
-docker run --name taskdb -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=tasks \
-  -p 5432:5432 -v taskdata:/var/lib/postgresql -d postgres
-```
+Moved from SQLite to [PostgreSQL](https://www.postgresql.org/) running in [Docker](https://www.docker.com/), so the database runs as its own server instead of a single file. `docker compose up` (below) starts Postgres for you.
 
 Look inside with `psql`, the SQL prompt built into the container:
 ```bash
-docker exec -it taskdb psql -U postgres -d tasks
+docker compose exec db psql -U postgres -d tasks
 ```
+![Postgres data](docs/Postgres%20data.png)
 
-## Install
+## Run everything with one command
+The whole stack (API + Postgres) starts together with [Docker Compose](https://docs.docker.com/compose/).
+
+```bash
+cp .env.example .env
+docker compose up
+```
+The API is accessible at `http://localhost:8000`, with the Swagger document at `http://localhost:8000/docs`.
+
+### Config
+Copy `.env.example` to `.env` and adjust if needed. Only variable: `DATABASE_URL`, a Postgres connection string. `.env` is git-ignored so that your real credidentials don't leak.
+
+### Run locally without Docker (optional)
 Uses [`uv`](https://docs.astral.sh/uv/) for dependency management.
-
 ```bash
-cd "project"
 uv sync
-```
-
-## Run
-
-```bash
 uv run fastapi dev main.py
 ```
-The API is accessible at `http://localhost:8000`, with interactive Swagger document at `http://localhost:8000/docs`.
+Requires a Postgres instance reachable at the `DATABASE_URL` in your `.env` (e.g. `docker run --name taskdb -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=tasks -p 5432:5432 -v taskdata:/var/lib/postgresql -d postgres`, with `DATABASE_URL` pointed at `localhost`, not `db`).
 
 ![Swagger UI](docs/SwaggerUI.png)
 
