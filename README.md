@@ -3,12 +3,18 @@
 A REST API for Flyrank AI Internship, with the purpose of managing a task to-do list, built with [FastAPI](https://fastapi.tiangolo.com/). It is a followup to https://github.com/tutruong8/Task-API where now each task is in a local database using SQlite.
 
 ## Database
-[SQLite](https://sqlite.org/) was chosen because it didn't require a seperate install or a server, the database is in a file called tasks.db which doesn't require much setup along with making sure the data survives upon restart. 
+Moving from SQLite to [PostgreSQL](https://www.postgresql.org/) running in [Docker](https://www.docker.com/), so the database runs as its own server instead of a single file.
 
-![Database in DB Browser](docs/DBBrowser.png)
+Start Postgres in a container, with a named volume so the data survives a restart:
+```bash
+docker run --name taskdb -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=tasks \
+  -p 5432:5432 -v taskdata:/var/lib/postgresql -d postgres
+```
 
-**Example query** (ran by hand in the Execute SQL tab in DB Browser):
-UPDATE tasks SET done WHERE id = 1;
+Look inside with `psql`, the SQL prompt built into the container:
+```bash
+docker exec -it taskdb psql -U postgres -d tasks
+```
 
 ## Install
 Uses [`uv`](https://docs.astral.sh/uv/) for dependency management.
